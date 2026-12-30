@@ -1,0 +1,27 @@
+[
+  {
+    "id": "btn_save",
+    "text": "Save changes",
+    "maxLength": 20
+  },
+  {
+    "id": "err_invalid_email",
+    "text": "Please enter a valid email address containing an {domain} placeholder.",
+    "maxLength": 120
+  },
+  {
+    "id": "msg_welcome",
+    "text": "Welcome back, {user_name}!",
+    "maxLength": 40
+  },
+  {
+    "id": "btn_cancel",
+    "text": "Cancel",
+    "maxLength": 15
+  },
+  {
+    "id": "btn_OK",
+    "text": "OK - remove",
+    "maxLength": 15
+  }
+]

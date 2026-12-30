@@ -1,0 +1,48 @@
+name: Translate and QA Resource Strings
+
+# Runs automatically whenever Resources/Resources.json changes on main —
+# i.e. whenever someone updates, adds, or removes a source string. Changes
+# to Program.cs, the .csproj, or anything else do NOT trigger this, thanks
+# to the `paths:` filter below. workflow_dispatch is kept as a manual
+# override so you can re-run it on demand without touching the file.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Resources/Resources.json'
+  workflow_dispatch:
+
+jobs:
+  translate-and-qa:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Resources.json is valid JSON
+        run: python3 -m json.tool Resources/Resources.json > /dev/null
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore TranslationQaPipeline.csproj
+
+      - name: Build
+        run: dotnet build TranslationQaPipeline.csproj --no-restore --configuration Release
+
+      - name: Run translate + QA pipeline
+        run: dotnet run --project TranslationQaPipeline.csproj --configuration Release
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - name: Upload QA report
+        uses: actions/upload-artifact@v4
+        with:
+          name: translation-qa-report
+          path: translation_qa_report.md
+
