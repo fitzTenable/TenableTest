@@ -79,6 +79,8 @@ foreach (var (model, u) in usageByModel)
     costLines.Add($"{model}: {u.Calls} calls, {u.InputTokens} input tokens, {u.OutputTokens} output tokens, ${cost:F4}");
 }
 costLines.Add($"Total: ${total:F4}");
+foreach (var line in costLines)
+    Console.WriteLine(line);
 
 var jsonOptions = new JsonSerializerOptions
 {

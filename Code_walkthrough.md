@@ -99,11 +99,12 @@ Anthropic Translator-Evaluator - Walkthrough
                     - repeat call -> 5.3)  retry = new Attempt(translation, verdict.Passed, verdict.Reasoning);
          5.6) results.Add(new QaResult(item.Id, item.Text, first, retry));
             
-6) Write out the token usage per language model to the console.
+6) For each model, work out the cost and add a line to costLines. Add the total. Write out the token usage per language model to the 
+   console. Write one JSON line per result to the console.
    e.g.
 	claude-sonnet-5-6: 6 calls, 477 input tokens, 174 output tokens, $0.0027
 	claude-opus-5-6: 5 calls, 1104 input tokens, 387 output tokens, $0.0122
 	Total: $0.0149
 7) WriteReport (results, costLines) 
-   - write out each element of the "results" object list to a markdown file 'translation_qa_report.md' and the costLines elements also)
+   - write out each element of the "results" object list to a markdown file 'translation_qa_report.md' a
 8) Write the results per result to the console.	
