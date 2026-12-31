@@ -9,9 +9,9 @@ A step-by-step account of what `Program.cs` does, in execution order.
 1. Load the source strings from `Resources/Resources.json`.
 2. Create the objects the run needs.
 3. For each source string: translate, judge, and retry once if the first attempt fails.
-4. Work out token usage and cost per model.
-5. Write the QA report.
-6. Print one JSON line per result.
+4. Work out token usage and cost per model, and print it.
+5. Print one JSON line per result.
+6. Write the QA report, including the cost.
 
 ---
 
@@ -160,18 +160,20 @@ Used by both `TranslateAsync` and `EvaluateAsync` to get the text out of a respo
 
 ## 6. Token usage and cost
 
-Writes the token usage per language model to the console, and adds each line to `costLines`. For example:
+1. For each language model, works out the cost from its token usage and adds a line to `costLines`.
+2. Adds a final line with the total.
+3. Writes every line in `costLines` to the console. For example:
 
 ```
-claude-sonnet-5-6: 6 calls, 477 input tokens, 174 output tokens, $0.0027
-claude-opus-5-6: 5 calls, 1104 input tokens, 387 output tokens, $0.0122
-Total: $0.0149
+claude-sonnet-5-6: 6 calls, 463 input tokens, 88 output tokens, $0.0018
+claude-opus-5-6: 5 calls, 1102 input tokens, 448 output tokens, $0.0134
+Total: $0.0152
 ```
 
-## 7. `WriteReport(results, costLines)`
+## 7. Results to the console
 
-Writes each element of the `results` list to the markdown file `translation_qa_report.md`, followed by the `costLines` entries.
+Writes one JSON line per result to the console.
 
-## 8. Results to the console
+## 8. `WriteReport(results, costLines)`
 
-Writes one line per result to the console.
+Writes each element of the `results` list to the markdown file `translation_qa_report.md`, followed by a "Token usage and cost" section holding the `costLines` entries. Then prints "Report written to translation_qa_report.md".
