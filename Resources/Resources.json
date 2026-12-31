@@ -6,7 +6,7 @@
   },
   {
     "id": "err_invalid_email",
-    "text": "Please type/enter a valid email address containing an {domain} placeholder.",
+    "text": "Please enter a valid email address containing an {domain} placeholder.",
     "maxLength": 120
   },
   {

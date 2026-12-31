@@ -62,22 +62,23 @@ foreach (var item in sourceStrings)
     results.Add(new QaResult(item.Id, item.Text, first, retry));
 }
 
-WriteReport(results);
+
 var pricePerMTok = new Dictionary<string, (decimal Input, decimal Output)>
 {
     [TranslatorModel] = (2m, 10m),
     [EvaluatorModel] = (4m, 20m),
 };
 
+var costLines = new List<string>();
 decimal total = 0m;
 foreach (var (model, u) in usageByModel)
 {
     var price = pricePerMTok[model];
     decimal cost = (u.InputTokens * price.Input + u.OutputTokens * price.Output) / 1_000_000m;
     total += cost;
-    Console.WriteLine($"{model}: {u.Calls} calls, {u.InputTokens} input tokens, {u.OutputTokens} output tokens, ${cost:F4}");
+    costLines.Add($"{model}: {u.Calls} calls, {u.InputTokens} input tokens, {u.OutputTokens} output tokens, ${cost:F4}");
 }
-Console.WriteLine($"Total: ${total:F4}");
+costLines.Add($"Total: ${total:F4}");
 
 var jsonOptions = new JsonSerializerOptions
 {
@@ -87,6 +88,8 @@ var jsonOptions = new JsonSerializerOptions
 
 foreach (var r in results)
     Console.WriteLine(JsonSerializer.Serialize(r, jsonOptions));
+
+WriteReport(results, costLines);
 
 // --- Functions -----------------------------------------------------------
 
@@ -117,6 +120,15 @@ List<SourceString> LoadSourceStrings(string path)
     if (items is null || items.Count == 0)
         throw new InvalidOperationException($"Resources file {path} was empty or contained no entries.");
 
+    // Need to validate each "item" to esnure its element parts are not null or contain just whitespace
+    for (int i = 0; i < items.Count; i++)
+    {
+        var s = items[i];
+        if (s is null || string.IsNullOrWhiteSpace(s.Id) || string.IsNullOrWhiteSpace(s.Text) || s.MaxLength <= 0)
+        {
+            throw new InvalidOperationException($"Entry {i} in {path} is missing id, text or a positive maxLength.");
+        }
+    }
     return items;
 }
 
@@ -125,7 +137,7 @@ async Task<string> TranslateAsync(AnthropicClient client, string sourceText, str
     // TRANSLATE step. If `feedback` is supplied, this is the 'optimizer'
     // re-generation pass, incorporating the evaluator's critique.
     string prompt = $"Translate the following UI string into {TargetLocale}. " +
-                     "Preserve any {{placeholder}} tokens exactly as written. " +
+                     "Preserve any {placeholder} tokens exactly as written. " +
                      $"Return only the translated string, nothing else.\n\nSource: {sourceText}";
 
     if (feedback is not null)
@@ -235,7 +247,6 @@ string ExtractText(object response)
     }
     Console.WriteLine(msg.StopReason);
     throw new InvalidOperationException("No text block found in response content.");
-    //return (string)msg.Content[0].Value.Text;
 }
 
 void RecordUsage(string model, long inputTokens, long outputTokens)
@@ -247,7 +258,7 @@ void RecordUsage(string model, long inputTokens, long outputTokens)
         current.OutputTokens + outputTokens);
 }
 
-void WriteReport(List<QaResult> results, string path = "translation_qa_report.md")
+void WriteReport(List<QaResult> results, List<string> costLines, string path = "translation_qa_report.md")
 {
     var lines = new List<string> { "# Translation QA Report\n" };
 
@@ -270,7 +281,9 @@ void WriteReport(List<QaResult> results, string path = "translation_qa_report.md
         }
         lines.Add("");
     }
-
+    lines.Add("## Token usage and cost");
+    foreach (var line in costLines)
+        lines.Add($"- {line}");
     File.WriteAllText(path, string.Join("\n", lines));
     Console.WriteLine($"Report written to {path}");
 }
